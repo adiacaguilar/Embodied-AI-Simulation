@@ -41,3 +41,25 @@ def test_invalid_config_exits_2() -> None:
     proc = run("render", "--slip", "2.0")
     assert proc.returncode == 2
     assert "slip_probability" in proc.stderr
+
+
+def test_layout_and_view_radius_options() -> None:
+    proc = run(
+        "evaluate",
+        "--agent",
+        "explorer",
+        "--layout",
+        "two_rooms",
+        "--view-radius",
+        "1",
+        "--episodes",
+        "3",
+        "--max-steps",
+        "400",
+    )
+    assert proc.returncode == 0, proc.stderr
+    result = json.loads(proc.stdout)["results"][0]
+    assert (result["agent"], result["success_rate"]) == ("explorer", 1.0)
+    render = run("render", "--layout", "two_rooms")
+    assert "K" in render.stdout
+    assert "D" in render.stdout

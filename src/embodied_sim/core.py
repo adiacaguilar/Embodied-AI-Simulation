@@ -51,14 +51,29 @@ class Position:
 
 @dataclass(frozen=True, slots=True)
 class Observation:
-    """Fully observable state. ``walls`` is shared and immutable across an episode."""
+    """What the agent perceives.
+
+    Fully observable (default): ``walls``, ``doors`` and ``keys`` are complete and ``goal`` is
+    always set; ``visible`` is None. Partially observable (``view_radius`` set): only objects
+    within the Chebyshev radius are included, ``goal`` is None unless visible, and ``visible``
+    lists the in-bounds cells currently in view.
+    """
 
     agent: Position
-    goal: Position
+    goal: Position | None
     walls: frozenset[Position]
     height: int
     width: int
     step: int
+    doors: frozenset[Position] = frozenset()
+    keys: frozenset[Position] = frozenset()
+    has_key: bool = False
+    visible: frozenset[Position] | None = None
+
+    def require_goal(self) -> Position:
+        if self.goal is None:
+            raise ValueError("this agent requires a visible goal (full observability)")
+        return self.goal
 
 
 @dataclass(frozen=True, slots=True)

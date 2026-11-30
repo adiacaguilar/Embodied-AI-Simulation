@@ -7,9 +7,10 @@
 Gymnasium-style contract, stochastic actuation, guaranteed-solvable procedural maps, baseline
 agents and a reproducible evaluation harness.
 
-> **Status: pre-alpha (v0.1.0).** A 2-D grid-world environment, three baseline agents and the
-> rollout/evaluation harness are implemented and tested. Continuous control, physics,
-> partial observability and learning agents are not. See [Implementation status](#implementation-status).
+> **Status: pre-alpha (v0.2.0).** A 2-D grid world with key/door tasks and partial observability,
+> four baseline agents (including a memory-based explorer), a Gymnasium adapter and the
+> rollout/evaluation harness are implemented and tested. Continuous control, physics and
+> learning agents are not. See [Implementation status](#implementation-status).
 
 ## The engineering problem
 
@@ -25,7 +26,10 @@ That requires:
 
 - `Environment` protocol: `reset(seed) -> Observation`, `step(action) -> StepResult(reward, terminated, truncated, info)`.
 - `GridWorld`: obstacles, boundary/wall collisions with penalty, time limit, **slip probability** (actuation noise), ASCII layouts, procedural generation with BFS solvability check and a bounded retry budget.
-- Baselines: `RandomAgent`, `GreedyAgent` (ignores walls), `PlannerAgent` (BFS, replans every step).
+- **Key/door tasks**: doors block until a key is collected; solvability and planning search over (position, has_key) states. Built-in `LAYOUTS` (`corridor`, `two_rooms`, `maze`).
+- **Partial observability**: `view_radius` limits perception to a square window; the goal is hidden until seen.
+- Baselines: `RandomAgent`, `GreedyAgent` (ignores walls), `PlannerAgent` (key-aware BFS, replans every step), `ExplorerAgent` (memory map + optimistic planning + frontier exploration).
+- **Gymnasium adapter** (`gym` extra): `GridWorldGymEnv` passes `gymnasium.utils.env_checker.check_env`.
 - `run_episode` / `evaluate`: seeded rollouts, full trajectories, success rate, mean reward/steps.
 - CLI: `embodied-sim evaluate | render`.
 
@@ -39,9 +43,11 @@ That requires:
 | ASCII layouts with validation | ✅ Implemented, tested |
 | Baseline agents + evaluation harness | ✅ Implemented, tested |
 | CLI | ✅ Implemented, e2e-tested |
-| Partial observability (egocentric view) | ⏳ Planned |
+| Key/door tasks with key-aware solvability | ✅ Implemented, tested |
+| Partial observability + memory-based explorer | ✅ Implemented, tested (100% success over 40 random maps at r=2) |
+| Gymnasium adapter | ✅ Implemented, passes `check_env` |
 | Continuous 2-D physics environment | ⏳ Planned |
-| Gymnasium adapter, vectorised envs | ⏳ Planned |
+| Vectorised / parallel rollouts | ⏳ Planned |
 | LLM-driven agents via Autonomous-Agent-Runtime | ⏳ Planned |
 
 ## Architecture
@@ -61,7 +67,7 @@ Details: **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ## Technology stack
 
-Python 3.12+ · Pydantic v2 (config validation) · stdlib only for simulation · uv · Ruff · mypy (strict) · pytest · GitHub Actions · CodeQL
+Python 3.12+ · Pydantic v2 (config validation) · stdlib only for simulation · Gymnasium + NumPy (optional `gym` extra) · uv · Ruff · mypy (strict) · pytest · GitHub Actions · CodeQL
 
 ## Installation
 
@@ -94,6 +100,20 @@ Two things stand out. Without noise, the greedy agent does *worse* than random, 
 deterministically pins itself against walls. Noise knocks it loose. The replanning agent stays at 100%
 under noise at the cost of ~38% more steps. These figures come from a deterministic, seeded run; they
 describe this toy environment and are not a benchmark claim.
+
+### Partial observability
+
+`uv run python examples/partial_observability.py` (measured on Python 3.12; seeded, deterministic):
+
+| Perception | Explorer success | Mean steps (12×12, 25% obstacles, 100 seeds) |
+|---|---|---|
+| full | 100% | 8.9 |
+| radius 4 | 100% | 10.9 |
+| radius 2 | 100% | 18.3 |
+| radius 1 | 100% | 33.3 |
+
+On the key/door `two_rooms` layout the optimal path is 8 steps. The explorer takes 8 at radius 2
+and 18 at radius 1, because it has to search for the key before it can open the door.
 
 ## Runnable example
 
@@ -140,7 +160,8 @@ See [ROADMAP.md](ROADMAP.md).
 ## Known limitations
 
 - Discrete 4-connected grid only; no continuous state, physics or sensors.
-- Fully observable: agents see the whole map.
+- Partial observability is a square window with no occlusion: walls don't block line of sight.
+- One key opens every door; keys are not consumed.
 - Pure Python; fine for experimentation and tests, not for large-scale RL training throughput.
 - Exact numbers depend on Python's `random` algorithms. Results are reproducible on a given Python version, and tests assert orderings rather than exact values.
 

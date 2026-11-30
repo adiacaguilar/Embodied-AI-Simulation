@@ -7,12 +7,12 @@ Items move to ✅ only when implemented and tested.
 - ✅ Baseline agents, rollout and evaluation harness, CLI
 - ✅ CI (lint, strict types, tests on 3.12/3.13, build smoke, pip-audit, dependency review, CodeQL)
 
-## Phase 2 — Richer tasks 🔜
-- Partial observability (egocentric field of view)
-- Multi-goal and key/door tasks requiring memory
-- Gymnasium adapter for use with standard RL libraries
+## Phase 2 — Richer tasks ✅ (v0.2.0)
+- ✅ Partial observability (view radius) and a memory-based explorer
+- ✅ Key/door tasks with key-aware solvability and planning
+- ✅ Gymnasium adapter (passes `check_env`)
 
-## Phase 3 — Embodiment and agents ⏳
-- Continuous 2-D physics environment
+## Phase 3 — Scale and agents 🔜
+- Parallel, deterministic multi-seed evaluation (process pool)
 - LLM-driven agents through Autonomous-Agent-Runtime, scored with AI-Safety-Reliability-Framework
-- Vectorised / parallel rollouts
+- Continuous 2-D physics environment

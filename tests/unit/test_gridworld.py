@@ -141,7 +141,7 @@ def test_generated_maps_are_always_solvable() -> None:
         assert o.agent != o.goal
         assert o.agent not in o.walls
         assert o.goal not in o.walls
-        assert shortest_path(o.agent, o.goal, o.walls, o.height, o.width) is not None
+        assert shortest_path(o.agent, o.require_goal(), o.walls, o.height, o.width) is not None
 
 
 def test_generation_gives_up_after_attempt_budget(monkeypatch: pytest.MonkeyPatch) -> None:
