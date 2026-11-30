@@ -12,7 +12,10 @@ Items move to ✅ only when implemented and tested.
 - ✅ Key/door tasks with key-aware solvability and planning
 - ✅ Gymnasium adapter (passes `check_env`)
 
-## Phase 3 — Scale and agents 🔜
-- Parallel, deterministic multi-seed evaluation (process pool)
+## Phase 3 — Scale ✅ (v0.3.0)
+- ✅ Parallel, deterministic multi-seed evaluation (identical to serial; 5.2× at 8 workers, measured)
+
+## Future (unscheduled)
 - LLM-driven agents through Autonomous-Agent-Runtime, scored with AI-Safety-Reliability-Framework
 - Continuous 2-D physics environment
+- Occlusion-aware partial observability

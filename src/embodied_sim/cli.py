@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from collections.abc import Sequence
@@ -38,7 +39,10 @@ def _evaluate(args: argparse.Namespace) -> int:
     seeds = list(range(args.seed, args.seed + args.episodes))
     rows = []
     for name in args.agent:
-        summary, _ = evaluate(lambda: _world(args), AGENTS[name], seeds)
+        factory = functools.partial(
+            GridWorld, cfg, layout=LAYOUTS[args.layout] if args.layout else None
+        )
+        summary, _ = evaluate(factory, AGENTS[name], seeds, workers=args.workers)
         rows.append(asdict(summary))
     print(json.dumps({"config": cfg.model_dump(), "results": rows}, indent=2))
     return 0
@@ -66,6 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("evaluate", parents=[common], help="compare agents over many seeds")
     ev.add_argument("--agent", action="append", choices=sorted(AGENTS), required=True)
     ev.add_argument("--episodes", type=int, default=50)
+    ev.add_argument("--workers", type=int, default=1, help="parallel worker processes")
     ev.set_defaults(func=_evaluate)
     rd = sub.add_parser("render", parents=[common], help="print the map for a seed")
     rd.set_defaults(func=_render)

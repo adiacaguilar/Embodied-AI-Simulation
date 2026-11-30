@@ -7,9 +7,9 @@
 Gymnasium-style contract, stochastic actuation, guaranteed-solvable procedural maps, baseline
 agents and a reproducible evaluation harness.
 
-> **Status: pre-alpha (v0.2.0).** A 2-D grid world with key/door tasks and partial observability,
-> four baseline agents (including a memory-based explorer), a Gymnasium adapter and the
-> rollout/evaluation harness are implemented and tested. Continuous control, physics and
+> **Status: pre-alpha (v0.3.0).** A 2-D grid world with key/door tasks and partial observability,
+> four baseline agents (including a memory-based explorer), a Gymnasium adapter and a
+> deterministic, parallel rollout/evaluation harness are implemented and tested. Continuous control, physics and
 > learning agents are not. See [Implementation status](#implementation-status).
 
 ## The engineering problem
@@ -30,7 +30,7 @@ That requires:
 - **Partial observability**: `view_radius` limits perception to a square window; the goal is hidden until seen.
 - Baselines: `RandomAgent`, `GreedyAgent` (ignores walls), `PlannerAgent` (key-aware BFS, replans every step), `ExplorerAgent` (memory map + optimistic planning + frontier exploration).
 - **Gymnasium adapter** (`gym` extra): `GridWorldGymEnv` passes `gymnasium.utils.env_checker.check_env`.
-- `run_episode` / `evaluate`: seeded rollouts, full trajectories, success rate, mean reward/steps.
+- `run_episode` / `evaluate`: seeded rollouts, full trajectories, success rate, mean reward/steps; `evaluate(..., workers=N)` runs seeds in a process pool with results **identical** to a serial run.
 - CLI: `embodied-sim evaluate | render`.
 
 ## Implementation status
@@ -47,7 +47,7 @@ That requires:
 | Partial observability + memory-based explorer | ✅ Implemented, tested (100% success over 40 random maps at r=2) |
 | Gymnasium adapter | ✅ Implemented, passes `check_env` |
 | Continuous 2-D physics environment | ⏳ Planned |
-| Vectorised / parallel rollouts | ⏳ Planned |
+| Parallel multi-seed evaluation (deterministic) | ✅ Implemented, tested (parallel == serial), measured |
 | LLM-driven agents via Autonomous-Agent-Runtime | ⏳ Planned |
 
 ## Architecture
@@ -114,6 +114,21 @@ describe this toy environment and are not a benchmark claim.
 
 On the key/door `two_rooms` layout the optimal path is 8 steps. The explorer takes 8 at radius 2
 and 18 at radius 1, because it has to search for the key before it can open the door.
+
+### Parallel evaluation
+
+```bash
+uv run embodied-sim evaluate --agent explorer --episodes 200 --view-radius 2 --workers 8
+uv run python examples/parallel_speedup.py
+```
+
+Because every episode reseeds its own environment and agent (ADR 0001), splitting seeds across
+processes cannot change the results. A test compares the parallel and serial outputs object by object.
+Measured on an 18-core machine (200 episodes, 24×24 maps, explorer at radius 2): 1 worker 7.7s,
+4 workers 2.2s (3.5×), 8 workers 1.5s (5.2×). Cutting seeds into small chunks matters, because
+episode lengths vary widely: one contiguous chunk per worker reached only 2.2×. Scripts that use
+`workers > 1` need an `if __name__ == "__main__":` guard, because on macOS and Windows worker
+processes are *spawned* and re-import the script.
 
 ## Runnable example
 

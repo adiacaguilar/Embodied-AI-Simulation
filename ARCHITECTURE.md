@@ -1,6 +1,6 @@
 # Architecture — Embodied AI Simulation
 
-> Describes the implementation at **v0.2.0**. Sections marked *Planned* are not implemented.
+> Describes the implementation at **v0.3.0**. Sections marked *Planned* are not implemented.
 
 ## 1. Purpose and scope
 
@@ -89,6 +89,15 @@ The explorer is complete on finite solvable maps. Each step either follows a pat
 optimal under current knowledge or reveals new cells. Wrong optimistic assumptions are corrected
 when cells come into view, and the reachable unseen set only shrinks.
 
+## 4c. Parallel evaluation (v0.3.0)
+
+`evaluate(env_factory, agent_factory, seeds, workers=N)` splits seeds into contiguous chunks of
+size ⌈n / 4N⌉ and runs them in a `ProcessPoolExecutor`. Each worker builds its own agent and
+environments from the factories, which must be picklable (classes or `functools.partial`). Results
+are reassembled in chunk order, so the output is in seed order and identical to a serial run. That
+equality follows from per-instance seeding (ADR 0001) and is pinned by a test. Small chunks
+(about 4 per worker) balance load when episode lengths vary.
+
 ## 5. Procedural generation
 
 Sample start and goal, sample `⌊density × cells⌋` walls from the remaining cells, then accept only if
@@ -130,7 +139,6 @@ The package performs no I/O beyond the CLI's stdout. Inputs that cross a boundar
 flowchart LR
     ENV[Environment protocol] --> GW[GridWorld]
     ENV --> PH[Continuous 2-D physics<br/><i>planned</i>]
-    ENV --> VEC[Vectorised rollouts<br/><i>planned</i>]
     AG[Agent protocol] --> LLM[LLM agent via Autonomous-Agent-Runtime<br/><i>planned</i>]
 ```
 

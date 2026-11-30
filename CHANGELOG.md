@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). SemVer; pre-1.0 minor versions may break APIs.
 
+## [0.3.0] - 2026-11-30
+### Added
+- `evaluate(..., workers=N)`: process-pool evaluation, identical to serial and in seed order.
+- CLI `evaluate --workers`; `examples/parallel_speedup.py`.
+
 ## [0.2.0] - 2026-11-30
 ### Added
 - Key/door mechanics (`K`, `D` layout cells), `has_key` state, `key_reward`, key-aware `shortest_path`.
