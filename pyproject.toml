@@ -1,6 +1,6 @@
 [project]
 name = "embodied-ai-simulation"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic, seedable simulation environments for embodied-agent experiments."
 readme = "README.md"
 license = "Apache-2.0"
@@ -15,6 +15,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = ["pydantic>=2.9,<3"]
+
+[project.optional-dependencies]
+gym = ["gymnasium>=1.0,<2"]
 
 [project.urls]
 Repository = "https://github.com/adiacaguilar/Embodied-AI-Simulation"
@@ -68,6 +71,11 @@ files = ["src", "tests", "examples"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
+filterwarnings = [
+    "error",
+    # starlette.testclient deprecation about its own httpx usage; not actionable by this project
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 
 [tool.coverage.run]
 branch = true

@@ -28,7 +28,7 @@ def test_planner_is_optimal_without_noise() -> None:
     cfg = GridWorldConfig(height=12, width=12, obstacle_density=0.3)
     for seed in range(30):
         o = GridWorld(cfg).reset(seed=seed)
-        optimal = shortest_path(o.agent, o.goal, o.walls, o.height, o.width)
+        optimal = shortest_path(o.agent, o.require_goal(), o.walls, o.height, o.width)
         assert optimal is not None
         result = run_episode(GridWorld(cfg), PlannerAgent(), seed)
         assert result.success

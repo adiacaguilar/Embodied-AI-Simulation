@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from embodied_sim import __version__
 from embodied_sim.agents import AGENTS
 from embodied_sim.errors import SimulationError
-from embodied_sim.gridworld import GridWorld, GridWorldConfig
+from embodied_sim.gridworld import LAYOUTS, GridWorld, GridWorldConfig
 from embodied_sim.rollout import evaluate
 
 
@@ -24,22 +24,28 @@ def _config(args: argparse.Namespace) -> GridWorldConfig:
         obstacle_density=args.density,
         slip_probability=args.slip,
         max_steps=args.max_steps,
+        view_radius=args.view_radius,
     )
 
 
+def _world(args: argparse.Namespace) -> GridWorld:
+    layout = LAYOUTS[args.layout] if args.layout else None
+    return GridWorld(_config(args), layout=layout)
+
+
 def _evaluate(args: argparse.Namespace) -> int:
-    cfg = _config(args)
+    cfg = _world(args).config
     seeds = list(range(args.seed, args.seed + args.episodes))
     rows = []
     for name in args.agent:
-        summary, _ = evaluate(lambda: GridWorld(cfg), AGENTS[name], seeds)
+        summary, _ = evaluate(lambda: _world(args), AGENTS[name], seeds)
         rows.append(asdict(summary))
     print(json.dumps({"config": cfg.model_dump(), "results": rows}, indent=2))
     return 0
 
 
 def _render(args: argparse.Namespace) -> int:
-    env = GridWorld(_config(args))
+    env = _world(args)
     env.reset(seed=args.seed)
     print(env.render())
     return 0
@@ -54,6 +60,8 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--slip", type=float, default=0.0)
     common.add_argument("--max-steps", type=int, default=200)
     common.add_argument("--seed", type=int, default=0)
+    common.add_argument("--view-radius", type=int, help="enable partial observability")
+    common.add_argument("--layout", choices=sorted(LAYOUTS), help="use a built-in map")
     sub = parser.add_subparsers(dest="command", required=True)
     ev = sub.add_parser("evaluate", parents=[common], help="compare agents over many seeds")
     ev.add_argument("--agent", action="append", choices=sorted(AGENTS), required=True)

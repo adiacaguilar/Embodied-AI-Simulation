@@ -1,6 +1,6 @@
 # Architecture — Embodied AI Simulation
 
-> Describes the implementation at **v0.1.0**. Sections marked *Planned* are not implemented.
+> Describes the implementation at **v0.2.0**. Sections marked *Planned* are not implemented.
 
 ## 1. Purpose and scope
 
@@ -14,7 +14,8 @@ agents on it; the `Environment` contract is designed so richer simulators can be
 |---|---|
 | `core.py` | `Action`, `Position`, `Observation`, `StepResult`, `Environment` protocol |
 | `gridworld.py` | `GridWorldConfig`, `GridWorld` dynamics, procedural generation, ASCII layout parsing, `shortest_path` (BFS) |
-| `agents.py` | `Agent` protocol, `RandomAgent`, `GreedyAgent`, `PlannerAgent` |
+| `agents.py` | `Agent` protocol, `RandomAgent`, `GreedyAgent`, `PlannerAgent`, `ExplorerAgent` |
+| `gym_env.py` | `GridWorldGymEnv` (optional `gym` extra), fixed-shape NumPy observation encoding |
 | `rollout.py` | `run_episode`, `evaluate`, `EpisodeResult`, `EvaluationSummary` |
 | `cli.py` | `embodied-sim evaluate | render` |
 
@@ -64,6 +65,30 @@ The environment and the agent each own a `random.Random` instance, re-created fr
 reset. There is no global RNG state, so episodes are independent of execution order. This is why
 `evaluate` can share one agent instance across seeds and still reproduce every episode exactly.
 
+## 4b. Keys, doors and partial observability (v0.2.0)
+
+- State gains `has_key`. A door cell is passable only while `has_key`; stepping on a key sets it.
+  `shortest_path` searches the product space (position × has_key), so solvability checks and the
+  planner are exact for key/door tasks (BFS stays optimal over the expanded graph).
+- With `view_radius = r`, the observation includes only walls, doors, keys and the goal within
+  Chebyshev distance `r`; `goal` is `None` until seen; `visible` lists the in-view cells.
+  Full-information agents (`GreedyAgent`, `PlannerAgent`) refuse partial observations rather than
+  silently misbehaving.
+
+```mermaid
+flowchart TD
+    O[observation] --> M[update memory: seen cells, walls, doors, keys, goal]
+    M --> K{goal known and reachable<br/>on remembered map?}
+    K -->|yes| P[key-aware BFS to goal<br/>unseen cells assumed free]
+    K -->|no| F[BFS to nearest unseen cell<br/>frontier exploration]
+    P --> A[first action]
+    F --> A
+```
+
+The explorer is complete on finite solvable maps. Each step either follows a path that is
+optimal under current knowledge or reveals new cells. Wrong optimistic assumptions are corrected
+when cells come into view, and the reachable unseen set only shrinks.
+
 ## 5. Procedural generation
 
 Sample start and goal, sample `⌊density × cells⌋` walls from the remaining cells, then accept only if
@@ -104,9 +129,8 @@ The package performs no I/O beyond the CLI's stdout. Inputs that cross a boundar
 ```mermaid
 flowchart LR
     ENV[Environment protocol] --> GW[GridWorld]
-    ENV --> PO[Partially observable GridWorld<br/><i>planned</i>]
     ENV --> PH[Continuous 2-D physics<br/><i>planned</i>]
-    ENV --> GYM[Gymnasium adapter<br/><i>planned</i>]
+    ENV --> VEC[Vectorised rollouts<br/><i>planned</i>]
     AG[Agent protocol] --> LLM[LLM agent via Autonomous-Agent-Runtime<br/><i>planned</i>]
 ```
 
