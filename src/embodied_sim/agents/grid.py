@@ -1,4 +1,4 @@
-"""Baseline agents. They define reference points that learned agents must beat."""
+"""Grid-world baseline agents. They define reference points that learned agents must beat."""
 
 from __future__ import annotations
 

@@ -15,7 +15,21 @@ Items move to ✅ only when implemented and tested.
 ## Phase 3 — Scale ✅ (v0.3.0)
 - ✅ Parallel, deterministic multi-seed evaluation (identical to serial; 5.2× at 8 workers, measured)
 
+## Phase 4 — MuJoCo 3-D robotics lab ✅ (v0.4.0)
+- ✅ MJCF differential-drive robot (wheel actuators, casters, 12 rangefinders, IMU, encoders)
+- ✅ 20 x 20 m indoor facility with motorised doors, fixtures, movable objects, target zones; open arena
+- ✅ `LabEnvironment` with seeded resets, terminated/truncated semantics, collision monitoring
+- ✅ Random, reactive and memory-explorer (occupancy grid + A*) agents; deterministic parallel evaluation
+- ✅ FastAPI + WebSocket backend with an independent simulation lifecycle
+- ✅ React + Three.js dashboard: 3-D viewport, controls, tele-operation, telemetry, sensors, statistics
+
+## Phase 5 — Next milestone (proposed)
+- Gymnasium adapter for the 3-D lab (continuous action space) and a learned-policy baseline (PPO)
+- Simulated SLAM: localisation from odometry + scans instead of the ground-truth pose
+- Camera sensor (MuJoCo offscreen rendering) and a depth-image observation mode
+- Scenario files: user-defined layouts validated against the MJCF naming conventions
+
 ## Future (unscheduled)
 - LLM-driven agents through Autonomous-Agent-Runtime, scored with AI-Safety-Reliability-Framework
-- Continuous 2-D physics environment
-- Occlusion-aware partial observability
+- Occlusion-aware partial observability in GridWorld
+- Multi-robot scenes; per-client simulation sessions

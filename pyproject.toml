@@ -1,6 +1,6 @@
 [project]
 name = "embodied-ai-simulation"
-version = "0.3.0"
+version = "0.4.0"
 description = "Deterministic, seedable simulation environments for embodied-agent experiments."
 readme = "README.md"
 license = "Apache-2.0"
@@ -14,7 +14,14 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
-dependencies = ["pydantic>=2.9,<3"]
+dependencies = [
+    "fastapi>=0.115,<1",
+    "mujoco>=3.2,<4",
+    "numpy>=1.26",
+    "pydantic>=2.9,<3",
+    "uvicorn>=0.30,<1",
+    "websockets>=13",
+]
 
 [project.optional-dependencies]
 gym = ["gymnasium>=1.0,<2"]
@@ -25,6 +32,7 @@ Issues = "https://github.com/adiacaguilar/Embodied-AI-Simulation/issues"
 
 [project.scripts]
 embodied-sim = "embodied_sim.cli:main"
+embodied-lab = "embodied_sim.lab_cli:main"
 
 [dependency-groups]
 dev = [
@@ -33,6 +41,7 @@ dev = [
     "coverage>=7.10",
     "pytest-cov>=6.0",
     "ruff>=0.8",
+    "httpx>=0.27",
 ]
 
 [build-system]
@@ -66,6 +75,11 @@ strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 files = ["src", "tests", "examples"]
+
+[[tool.mypy.overrides]]
+# MuJoCo ships no type information; its use is confined to physics/, sensors/ and visualization/.
+module = ["mujoco", "mujoco.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

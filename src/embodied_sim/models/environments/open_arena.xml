@@ -1,0 +1,77 @@
+<!--
+  Open 20 m x 20 m arena with scattered pillars, blocks and pushable crates; no interior walls.
+  A simpler benchmark than the facility: reactive control is usually enough here.
+  Naming conventions are the same as in facility.xml (target_*, spawn_*, movable_*).
+-->
+<mujoco model="open_arena">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+
+  <default>
+    <default class="wall">
+      <geom type="box" rgba="0.80 0.82 0.86 1"/>
+    </default>
+    <default class="block">
+      <geom type="box" rgba="0.33 0.38 0.48 1"/>
+    </default>
+    <default class="pillar">
+      <geom type="cylinder" size="0.3 1.0" rgba="0.55 0.57 0.62 1"/>
+    </default>
+    <default class="target">
+      <geom type="cylinder" size="0.6 0.002" contype="0" conaffinity="0" group="2"
+            rgba="0.15 0.85 0.45 0.35"/>
+    </default>
+    <default class="crate">
+      <geom type="box" size="0.2 0.2 0.2" mass="3" rgba="0.72 0.52 0.3 1" friction="0.7 0.005 0.0001"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="sun" directional="true" castshadow="true" pos="0 0 12" dir="-0.35 -0.25 -1"
+           diffuse="0.7 0.7 0.7"/>
+    <geom name="floor" type="plane" size="10 10 0.05" rgba="0.58 0.6 0.63 1"/>
+
+    <geom name="wall_north" class="wall" pos="0 10.1 0.5" size="10.2 0.1 0.5"/>
+    <geom name="wall_south" class="wall" pos="0 -10.1 0.5" size="10.2 0.1 0.5"/>
+    <geom name="wall_east" class="wall" pos="10.1 0 0.5" size="0.1 10.2 0.5"/>
+    <geom name="wall_west" class="wall" pos="-10.1 0 0.5" size="0.1 10.2 0.5"/>
+
+    <geom name="pillar_1" class="pillar" pos="-4 4 1"/>
+    <geom name="pillar_2" class="pillar" pos="4 -4 1"/>
+    <geom name="pillar_3" class="pillar" pos="0 0 1"/>
+    <geom name="pillar_4" class="pillar" pos="-5 -5 1"/>
+    <geom name="pillar_5" class="pillar" pos="5 5 1"/>
+    <geom name="block_1" class="block" pos="-1 6 0.5" size="1.5 0.4 0.5"/>
+    <geom name="block_2" class="block" pos="1 -6 0.5" size="1.5 0.4 0.5"/>
+    <geom name="block_3" class="block" pos="6.5 0 0.5" size="0.4 2 0.5"/>
+    <geom name="block_4" class="block" pos="-6.5 0 0.5" size="0.4 2 0.5"/>
+
+    <body name="movable_crate_1" pos="2.5 2.5 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_crate_2" pos="-2.5 -2.5 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_crate_3" pos="2.5 -1.5 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_ball_1" pos="-2 2 0.15">
+      <freejoint/>
+      <geom type="sphere" size="0.15" mass="0.6" rgba="0.95 0.8 0.15 1"/>
+    </body>
+
+    <geom name="target_ne" class="target" pos="8 8 0.002"/>
+    <geom name="target_se" class="target" pos="8 -8 0.002"/>
+    <geom name="target_nw" class="target" pos="-8 8 0.002"/>
+    <geom name="target_sw" class="target" pos="-8 -8 0.002"/>
+
+    <site name="spawn_n" pos="0 8 0.09" size="0.05" group="5"/>
+    <site name="spawn_s" pos="0 -8 0.09" size="0.05" group="5"/>
+    <site name="spawn_e" pos="8.5 3 0.09" size="0.05" group="5"/>
+    <site name="spawn_w" pos="-8.5 -3 0.09" size="0.05" group="5"/>
+    <site name="spawn_c" pos="2 1 0.09" size="0.05" group="5"/>
+  </worldbody>
+</mujoco>

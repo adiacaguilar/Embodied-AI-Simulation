@@ -2,6 +2,26 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). SemVer; pre-1.0 minor versions may break APIs.
 
+## [0.4.0] - 2026-11-30
+### Added
+- MuJoCo 3-D robotics lab: MJCF differential-drive robot (`diffbot`) and environments `facility`
+  (20 x 20 m, three rooms, two motorised sliding doors, fixtures, movable objects, target zones) and
+  `open_arena`.
+- `embodied_sim.physics` (MJCF composition, `PhysicsEngine`), `robots`, `sensors` (rangefinders with
+  seeded noise, collision monitor), `environments.mujoco3d` (`LabConfig`, `LabEnvironment`).
+- 3-D agents in `embodied_sim.agents.mobile`: `RandomAgent`, `ReactiveNavigationAgent`,
+  `MemoryExplorerAgent` (occupancy grid + A* + pure pursuit), structured as perceive → decide → actuate.
+- `embodied_sim.evaluation.lab`: seeded rollouts and parallel evaluation identical to serial.
+- FastAPI backend with a WebSocket protocol (`/ws`), REST endpoints and JSON-lines logging.
+- `embodied-lab` CLI: `serve`, `dev`, `run`, `evaluate`.
+- `web/`: React + TypeScript + Vite + Three.js dashboard.
+- ADR 0003 (browser renders the compiled model) and ADR 0004 (agent pipeline).
+- CI: physics simulation tests, web typecheck/test/build job, `embodied-lab` wheel smoke test.
+### Changed
+- `embodied_sim/agents.py` moved to `embodied_sim/agents/grid.py`; `embodied_sim.agents` re-exports
+  the same names, so imports are unchanged.
+- New runtime dependencies: `mujoco`, `numpy`, `fastapi`, `uvicorn`, `websockets`.
+
 ## [0.3.0] - 2026-11-30
 ### Added
 - `evaluate(..., workers=N)`: process-pool evaluation, identical to serial and in seed order.

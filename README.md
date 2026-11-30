@@ -3,14 +3,46 @@
 [![CI](https://github.com/adiacaguilar/Embodied-AI-Simulation/actions/workflows/ci.yml/badge.svg)](https://github.com/adiacaguilar/Embodied-AI-Simulation/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**Deterministic, seedable simulation environments for embodied-agent experiments**, with a
-Gymnasium-style contract, stochastic actuation, guaranteed-solvable procedural maps, baseline
-agents and a reproducible evaluation harness.
+**Deterministic, seedable simulation environments for embodied-agent experiments**: a discrete
+GridWorld with a Gymnasium-style contract, and a **MuJoCo 3-D robotics lab** in which an
+autonomous differential-drive robot navigates an indoor facility under real rigid-body dynamics,
+visualised live in the browser.
 
-> **Status: pre-alpha (v0.3.0).** A 2-D grid world with key/door tasks and partial observability,
-> four baseline agents (including a memory-based explorer), a Gymnasium adapter and a
-> deterministic, parallel rollout/evaluation harness are implemented and tested. Continuous control, physics and
-> learning agents are not. See [Implementation status](#implementation-status).
+> **Status: pre-alpha (v0.4.0).** GridWorld (key/door tasks, partial observability, four baseline
+> agents, Gymnasium adapter, parallel evaluation) and the 3-D lab (MuJoCo physics, three agents,
+> FastAPI/WebSocket backend, React + Three.js dashboard) are implemented and tested. Learning
+> agents are not. See [Implementation status](#implementation-status).
+
+![Embodied AI Lab dashboard: MuJoCo facility with the robot, sensor rays and planned path](docs/images/lab-dashboard.png)
+
+## Quick start: the 3-D lab
+
+Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 20+ (for the web UI).
+
+```bash
+git clone https://github.com/adiacaguilar/Embodied-AI-Simulation.git
+cd Embodied-AI-Simulation
+uv sync
+uv run embodied-lab dev        # first run installs the web dependencies
+```
+
+Open **http://localhost:3000**. The facility loads and the memory-explorer robot starts driving
+immediately. `dev` runs the backend on `127.0.0.1:8765` and the Vite dev server on `:3000`, which
+proxies `/api` and `/ws` to it. Stop both with Ctrl+C.
+
+Single-process alternative (serves the built UI and the API on one port):
+
+```bash
+npm --prefix web install && npm --prefix web run build
+uv run embodied-lab serve      # http://localhost:3000
+```
+
+Headless:
+
+```bash
+uv run embodied-lab run --environment facility --agent explorer --seed 3
+uv run embodied-lab evaluate --environment facility --agent random --agent reactive --agent explorer --episodes 30 --workers 8
+```
 
 ## The engineering problem
 
@@ -22,7 +54,79 @@ That requires:
 - **Valid task distributions**: procedurally generated maps must actually be solvable, or "success rate" also measures the generator's bugs.
 - **Honest baselines**: a learned agent should be compared against random, naive and optimal reference policies on identical seeds.
 
-## Core capabilities
+## The 3-D robotics lab
+
+**Physics (MuJoCo).** The robot (`models/robots/diffbot.xml`) is a box chassis (configurable
+mass, default 4 kg) on two driven wheels and two ball casters. Wheels are driven by velocity-servo
+actuators with a 1.5 N·m torque limit, so the robot moves only through wheel–floor friction:
+it accelerates more slowly when heavier, stops on friction, is blocked by walls and can push crates.
+Gravity, contacts and friction are MuJoCo's; the physics step (default 2 ms) and control rate
+(default 20 Hz) are configurable.
+
+**Facility** (`facility`, 20 x 20 m): three rooms joined by two motorised sliding doors (opened by
+the facility when the robot approaches, never by agents) and an open doorway; shelving, pillars,
+benches; free-body crates, barrels and a ball; five target zones; seeded spawn/goal selection.
+`open_arena` is a simpler 20 x 20 m arena.
+
+**Sensing.** 12 rangefinders on a sensor mast (5 m range, seeded Gaussian noise), IMU (gyro,
+accelerometer), wheel encoders and velocities, motor torques, contact-based collision events.
+
+**Agents** (`embodied_sim.agents.mobile`) receive a `LabObservation` and return a `WheelCommand`;
+each is a perceive → decide → actuate pipeline with no access to the simulator (ADR 0004):
+
+| Agent | Perception / memory | Decision |
+|---|---|---|
+| `random` | none | random velocity segments |
+| `reactive` | current scan only | goal-aligned heading with enough clearance, speed scaled by free space, stuck escape |
+| `explorer` | occupancy grid built from its own scans | A* on the inflated map (unknown = free), pure pursuit, reactive safety layer |
+
+Measured with `embodied-lab evaluate` (30 seeds, 120 s limit, default config; macOS arm64,
+Python 3.12, MuJoCo 3.17):
+
+| Environment | Agent | Success | Mean time (successes) | Collisions / episode | Path efficiency |
+|---|---|---|---|---|---|
+| facility | random | 0% | — | 7.8 | — |
+| facility | reactive | 57% | 43.9 s | 1.33 | 0.93 |
+| facility | explorer | 100% | 35.0 s | 0.00 | 0.87 |
+| open_arena | random | 0% | — | 5.8 | — |
+| open_arena | reactive | 100% | 27.3 s | 0.40 | 0.98 |
+| open_arena | explorer | 100% | 24.5 s | 0.00 | 0.99 |
+
+The memoryless reactive controller is enough in the open arena but gets trapped by the facility's
+walls (concave rooms, doors on the far side). Memory and planning fix that. Path efficiency is the
+straight-line distance divided by the distance travelled. Like the GridWorld tables, these numbers
+describe this simulator and are not a benchmark claim.
+
+```python
+from embodied_sim.agents.mobile import ReactiveNavigationAgent
+from embodied_sim.environments.mujoco3d import LabConfig, LabEnvironment
+from embodied_sim.evaluation.lab import run_lab_episode
+
+env = LabEnvironment(LabConfig(environment="open_arena"))
+obs = env.reset(seed=0)
+assert len(obs.scan.ranges) == 12 and obs.drive.wheel_radius == 0.06
+
+result = run_lab_episode(env, ReactiveNavigationAgent(), seed=0)
+assert result.success and result.collisions <= 2
+assert run_lab_episode(env, ReactiveNavigationAgent(), seed=0) == result  # reproducible
+```
+
+**Dashboard** (`web/`, React + TypeScript + Vite + Three.js): interactive 3-D viewport (orbit,
+zoom, pan; orbit / follow / top-down cameras) rendering exactly the geoms of the compiled MuJoCo
+model (ADR 0003); start / pause / step / reset, seed, speed 0.25–8x, auto-advance; autonomous or
+manual (WASD / arrow keys) control; agent and environment selection; robot telemetry, wheel
+actuators, IMU; proximity-sensor rays and polar plot; trajectory, planned path and the explorer's
+memory map; goal highlight; collision monitor and door states; episode statistics and event log.
+
+**Backend** (`embodied_sim.api`): a `SimulationSession` runs independently of clients, paced to
+wall-clock time x speed. `/ws` sends `hello` and `scene` on connect, then `state` frames at 30 Hz
+(about 2 kB: body poses, telemetry, sensors, agent and episode state) and `episode_end`,
+`settings` and `error` events. Clients send Pydantic-validated commands (`start`, `pause`, `step`,
+`reset`, `set_speed`, `set_mode`, `set_agent`, `set_environment`, `set_auto_reset`, `manual`).
+REST: `GET /api/health`, `/api/catalog`, `/api/settings`, `/api/episodes`, `POST /api/command`.
+Logs are JSON lines.
+
+## Core capabilities (GridWorld)
 
 - `Environment` protocol: `reset(seed) -> Observation`, `step(action) -> StepResult(reward, terminated, truncated, info)`.
 - `GridWorld`: obstacles, boundary/wall collisions with penalty, time limit, **slip probability** (actuation noise), ASCII layouts, procedural generation with BFS solvability check and a bounded retry budget.
@@ -46,7 +150,12 @@ That requires:
 | Key/door tasks with key-aware solvability | ✅ Implemented, tested |
 | Partial observability + memory-based explorer | ✅ Implemented, tested (100% success over 40 random maps at r=2) |
 | Gymnasium adapter | ✅ Implemented, passes `check_env` |
-| Continuous 2-D physics environment | ⏳ Planned |
+| MuJoCo 3-D lab: robot, facility, sensors, doors, collisions | ✅ Implemented, physics-tested |
+| 3-D agents: random, reactive, memory explorer | ✅ Implemented, closed-loop tested |
+| 3-D deterministic evaluation (parallel == serial) | ✅ Implemented, tested |
+| FastAPI + WebSocket backend | ✅ Implemented, integration-tested |
+| React + Three.js dashboard | ✅ Implemented, unit-tested, verified in headless Chrome |
+| Learning agents / 3-D Gymnasium adapter | ⏳ Planned |
 | Parallel multi-seed evaluation (deterministic) | ✅ Implemented, tested (parallel == serial), measured |
 | LLM-driven agents via Autonomous-Agent-Runtime | ⏳ Planned |
 
@@ -67,7 +176,9 @@ Details: **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ## Technology stack
 
-Python 3.12+ · Pydantic v2 (config validation) · stdlib only for simulation · Gymnasium + NumPy (optional `gym` extra) · uv · Ruff · mypy (strict) · pytest · GitHub Actions · CodeQL
+Python 3.12+ · MuJoCo · NumPy · Pydantic v2 · FastAPI + Uvicorn (WebSockets) · React 19 + TypeScript + Vite + Three.js · Gymnasium (optional `gym` extra) · uv · Ruff · mypy (strict) · pytest · Vitest · GitHub Actions · CodeQL
+
+GridWorld itself remains pure Python; `import embodied_sim` does not import MuJoCo or NumPy.
 
 ## Installation
 
@@ -77,7 +188,7 @@ cd Embodied-AI-Simulation
 uv sync
 ```
 
-## Quick start
+## Quick start: GridWorld
 
 ```bash
 uv run embodied-sim render --seed 3
@@ -156,10 +267,16 @@ assert run_episode(env, PlannerAgent(), seed=0) == result  # reproducible
 ## Testing
 
 ```bash
-uv run pytest --cov
+uv run pytest --cov            # Python: unit, simulation (MuJoCo), integration, e2e
+npm --prefix web test          # web UI unit tests (Vitest)
+npm --prefix web run build     # typecheck + production build
 ```
 
-Tests cover collision and boundary semantics, terminated vs truncated (including reaching the goal
+3-D lab tests check physical behaviour rather than coordinates: a dropped robot settles on the
+floor, equal wheel speeds drive straight at wheel speed, opposite speeds turn in place, friction
+stops it, walls block it and register a collision, a heavier chassis accelerates more slowly, it
+can push a crate, doors open on approach, and identical seeds reproduce `qpos` bit for bit. The
+API tests drive the real simulation over the WebSocket. GridWorld tests cover collision and boundary semantics, terminated vs truncated (including reaching the goal
 on the final allowed step), the slip model at p=0 and p=1, map solvability across 200 seeds, BFS
 optimality against the planner over 30 maps, reproducibility under noise, and the baseline ordering.
 
@@ -174,7 +291,14 @@ See [ROADMAP.md](ROADMAP.md).
 
 ## Known limitations
 
-- Discrete 4-connected grid only; no continuous state, physics or sensors.
+- 3-D lab: localisation is ground truth plus optional Gaussian noise (no SLAM); sensing is 12
+  planar rangefinders (no cameras); one shared simulation session for all browser clients; no
+  authentication, so the server binds to `127.0.0.1` by default.
+- 3-D lab: MuJoCo is deterministic on a given platform and build; trajectories can differ across
+  CPU architectures or MuJoCo versions, so tests assert behaviour, not exact poses.
+- 3-D lab: the reactive agent can be trapped in concave layouts (by design: it is the memoryless
+  baseline). The explorer assumes a 24 x 24 m map centred on the origin.
+- GridWorld: discrete 4-connected grid.
 - Partial observability is a square window with no occlusion: walls don't block line of sight.
 - One key opens every door; keys are not consumed.
 - Pure Python; fine for experimentation and tests, not for large-scale RL training throughput.
