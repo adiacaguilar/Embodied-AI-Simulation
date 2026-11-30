@@ -1,0 +1,149 @@
+<!--
+  Indoor robotics testing facility, 20 m x 20 m (interior x, y in [-10, 10]).
+
+  Rooms: south-west lab (x < 2, y < 2), north-west lab (x < 2, y > 2), east hall (x > 2).
+    SW <-> East : motorised sliding door "door_d1"   (wall x = 2, y in [-5.0, -3.8])
+    SW <-> NW   : motorised sliding door "door_d2"   (wall y = 2, x in [-6.2, -5.0])
+    NW <-> East : open doorway                        (wall x = 2, y in [4.0, 5.2])
+
+  Naming conventions read by embodied_sim (do not rename casually):
+    door_<id>            body with a slide joint door_<id>_slide and position actuator
+                         door_<id>_motor; the open position is the actuator ctrlrange maximum.
+    target_<id>          visual-only goal zone (cylinder; its radius is the zone radius).
+    spawn_<id>           candidate robot start positions (site).
+    movable_<id>         free bodies the robot can push.
+  The robot (models/robots/diffbot.xml) is merged in at load time.
+-->
+<mujoco model="facility">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+
+  <visual>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.5 0.5 0.5"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <default>
+    <default class="wall">
+      <geom type="box" rgba="0.80 0.82 0.86 1" contype="1" conaffinity="1"/>
+    </default>
+    <default class="fixture">
+      <geom type="box" rgba="0.33 0.38 0.48 1" contype="1" conaffinity="1"/>
+    </default>
+    <default class="pillar">
+      <geom type="cylinder" rgba="0.55 0.57 0.62 1" contype="1" conaffinity="1"/>
+    </default>
+    <default class="target">
+      <geom type="cylinder" size="0.6 0.002" contype="0" conaffinity="0" group="2"
+            rgba="0.15 0.85 0.45 0.35"/>
+    </default>
+    <default class="door">
+      <geom type="box" rgba="0.25 0.55 0.85 1" contype="1" conaffinity="1" mass="12"/>
+      <joint type="slide" damping="80" range="0 1.3"/>
+    </default>
+    <default class="crate">
+      <geom type="box" size="0.2 0.2 0.2" mass="3" rgba="0.72 0.52 0.3 1" friction="0.7 0.005 0.0001"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light name="sun" directional="true" castshadow="true" pos="0 0 12" dir="-0.35 -0.25 -1"
+           diffuse="0.7 0.7 0.7"/>
+    <light name="ceiling_w" pos="-5 0 5" dir="0 0 -1" diffuse="0.3 0.3 0.3" castshadow="false"/>
+    <light name="ceiling_e" pos="6 0 5" dir="0 0 -1" diffuse="0.3 0.3 0.3" castshadow="false"/>
+
+    <geom name="floor" type="plane" size="10 10 0.05" rgba="0.58 0.6 0.63 1"/>
+
+    <!-- Perimeter walls (0.2 m thick, 2 m high). -->
+    <geom name="wall_north" class="wall" pos="0 10.1 1" size="10.2 0.1 1"/>
+    <geom name="wall_south" class="wall" pos="0 -10.1 1" size="10.2 0.1 1"/>
+    <geom name="wall_east" class="wall" pos="10.1 0 1" size="0.1 10.2 1"/>
+    <geom name="wall_west" class="wall" pos="-10.1 0 1" size="0.1 10.2 1"/>
+
+    <!-- Interior wall A at x = 2 (gaps: door_d1 at y in [-5, -3.8], open doorway y in [4, 5.2]). -->
+    <geom name="wall_a1" class="wall" pos="2 -7.5 1" size="0.1 2.5 1"/>
+    <geom name="wall_a2" class="wall" pos="2 0.1 1" size="0.1 3.9 1"/>
+    <geom name="wall_a3" class="wall" pos="2 7.6 1" size="0.1 2.4 1"/>
+
+    <!-- Interior wall B at y = 2, west wing only (gap: door_d2 at x in [-6.2, -5]). -->
+    <geom name="wall_b1" class="wall" pos="-8.1 2 1" size="1.9 0.1 1"/>
+    <geom name="wall_b2" class="wall" pos="-1.55 2 1" size="3.45 0.1 1"/>
+
+    <!-- Static obstacles. -->
+    <geom name="shelf_1" class="fixture" pos="6 6.5 0.9" size="1.5 0.35 0.9"/>
+    <geom name="shelf_2" class="fixture" pos="6 0 0.9" size="0.35 1.8 0.9"/>
+    <geom name="shelf_3" class="fixture" pos="6 -6.5 0.9" size="1.5 0.35 0.9"/>
+    <geom name="pillar_1" class="pillar" pos="4 3 1.25" size="0.25 1.25"/>
+    <geom name="pillar_2" class="pillar" pos="8.5 -3 1.25" size="0.25 1.25"/>
+    <geom name="workbench" class="fixture" pos="-6 -6 0.45" size="1.2 0.5 0.45"
+          rgba="0.42 0.36 0.3 1"/>
+    <geom name="cabinet" class="fixture" pos="-2 -8.5 0.9" size="0.8 0.4 0.9"/>
+    <geom name="pillar_3" class="pillar" pos="-3 -3 1.25" size="0.25 1.25"/>
+    <geom name="table" class="fixture" pos="-6 6 0.4" size="1.0 0.7 0.4" rgba="0.42 0.36 0.3 1"/>
+    <geom name="pillar_4" class="pillar" pos="-2 5 1.25" size="0.25 1.25"/>
+
+    <!-- Motorised sliding doors (opened by the facility door controller, not by agents). -->
+    <body name="door_d1" pos="2.15 -4.4 1.0">
+      <joint name="door_d1_slide" class="door" axis="0 -1 0"/>
+      <geom name="door_d1_panel" class="door" size="0.04 0.62 0.95"/>
+    </body>
+    <body name="door_d2" pos="-5.6 2.15 1.0">
+      <joint name="door_d2_slide" class="door" axis="1 0 0"/>
+      <geom name="door_d2_panel" class="door" size="0.62 0.04 0.95"/>
+    </body>
+
+    <!-- Movable objects (free rigid bodies). -->
+    <body name="movable_crate_1" pos="4 -2 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_crate_2" pos="8.5 1.5 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_crate_3" pos="-5 -2.5 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_crate_4" pos="-1 8 0.2">
+      <freejoint/>
+      <geom class="crate"/>
+    </body>
+    <body name="movable_barrel_1" pos="3.5 8.5 0.3">
+      <freejoint/>
+      <geom type="cylinder" size="0.2 0.3" mass="6" rgba="0.75 0.2 0.2 1"/>
+    </body>
+    <body name="movable_barrel_2" pos="-8 -1 0.3">
+      <freejoint/>
+      <geom type="cylinder" size="0.2 0.3" mass="6" rgba="0.2 0.35 0.75 1"/>
+    </body>
+    <body name="movable_ball_1" pos="7.5 -1 0.15">
+      <freejoint/>
+      <geom type="sphere" size="0.15" mass="0.6" rgba="0.95 0.8 0.15 1"/>
+    </body>
+
+    <!-- Target zones (visual only, no collision). -->
+    <geom name="target_ne" class="target" pos="8.5 8.5 0.002"/>
+    <geom name="target_se" class="target" pos="8.5 -8.5 0.002"/>
+    <geom name="target_nw" class="target" pos="-8.5 8.5 0.002"/>
+    <geom name="target_sw" class="target" pos="-8.5 -8.5 0.002"/>
+    <geom name="target_hall" class="target" pos="8.5 -0.5 0.002"/>
+
+    <!-- Candidate start positions. -->
+    <site name="spawn_east" pos="4.5 0 0.09" size="0.05" group="5"/>
+    <site name="spawn_sw" pos="-3 0 0.09" size="0.05" group="5"/>
+    <site name="spawn_nw" pos="-3.5 7 0.09" size="0.05" group="5"/>
+    <site name="spawn_ne" pos="8.5 4.5 0.09" size="0.05" group="5"/>
+    <site name="spawn_west" pos="-8 -3.5 0.09" size="0.05" group="5"/>
+  </worldbody>
+
+  <contact>
+    <exclude body1="door_d1" body2="world"/>
+    <exclude body1="door_d2" body2="world"/>
+  </contact>
+
+  <actuator>
+    <position name="door_d1_motor" joint="door_d1_slide" kp="900" ctrlrange="0 1.3"/>
+    <position name="door_d2_motor" joint="door_d2_slide" kp="900" ctrlrange="0 1.3"/>
+  </actuator>
+</mujoco>

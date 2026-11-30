@@ -29,3 +29,8 @@ requirements-audit.txt
 .DS_Store
 .idea/
 .vscode/
+
+# Web UI
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo

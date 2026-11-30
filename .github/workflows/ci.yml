@@ -40,6 +40,8 @@ jobs:
         run: uv run mypy
       - name: Unit tests
         run: uv run pytest tests/unit --cov --cov-report= --cov-fail-under=0
+      - name: Physics simulation tests (MuJoCo)
+        run: uv run pytest tests/simulation --cov --cov-append --cov-report= --cov-fail-under=0
       - name: Integration and end-to-end tests
         run: uv run pytest tests/integration tests/e2e --cov --cov-append --cov-report=term-missing
 
@@ -61,6 +63,31 @@ jobs:
           uv venv /tmp/smoke
           uv pip install --python /tmp/smoke/bin/python dist/*.whl
           /tmp/smoke/bin/embodied-sim --version
+          /tmp/smoke/bin/embodied-lab --version
+          /tmp/smoke/bin/embodied-lab run --environment open_arena --agent reactive --max-time 2
+
+  web:
+    name: Web UI (typecheck, test, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install (locked)
+        run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Typecheck and build
+        run: npm run build
 
   dependency-audit:
     name: Dependency vulnerability audit

@@ -8,7 +8,7 @@ from embodied_sim.errors import EpisodeOverError, GenerationError, LayoutError, 
 from embodied_sim.gridworld import LAYOUTS, GridWorld, GridWorldConfig, shortest_path
 from embodied_sim.rollout import EpisodeResult, EvaluationSummary, evaluate, run_episode
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # Library etiquette: emit nothing unless the host application configures logging.
 logging.getLogger(__name__).addHandler(logging.NullHandler())

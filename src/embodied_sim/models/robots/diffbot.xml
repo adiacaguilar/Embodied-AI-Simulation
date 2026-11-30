@@ -1,0 +1,111 @@
+<!--
+  Differential-drive mobile robot ("diffbot") for the Embodied AI 3-D lab.
+
+  Frame: x forward, y left, z up. Two driven wheels (velocity-servo actuators with torque
+  limits) and two passive ball casters. Motion comes only from wheel/floor contact forces.
+  A sensor mast carries 12 rangefinders (proximity / distance sensing); each site's +z axis is
+  the ray direction, so ray angles are recovered from the compiled model, not duplicated in code.
+
+  This file is a fragment merged into an environment by embodied_sim.physics.mjcf.compose_scene:
+  its <default>, <worldbody>, <actuator>, <sensor> and <contact> children are appended to the
+  environment model. Chassis mass is patched at composition time (configurable).
+-->
+<mujoco model="diffbot">
+  <default>
+    <default class="diffbot">
+      <geom contype="1" conaffinity="1" condim="3" friction="1.0 0.005 0.0001"/>
+      <default class="wheel">
+        <geom type="cylinder" size="0.06 0.02" zaxis="0 1 0" friction="1.2 0.01 0.001"
+              rgba="0.12 0.12 0.14 1" mass="0.3"/>
+        <joint type="hinge" axis="0 1 0" damping="0.005" armature="0.0005"/>
+      </default>
+      <default class="caster">
+        <geom type="sphere" size="0.03" friction="0.3 0.001 0.0001" rgba="0.65 0.66 0.7 1"
+              mass="0.05"/>
+        <joint type="ball" damping="0.0002"/>
+      </default>
+      <default class="rangefinder">
+        <site type="sphere" size="0.012" rgba="0.2 0.9 1 0.6" group="4"/>
+      </default>
+    </default>
+  </default>
+
+  <worldbody>
+    <body name="robot" pos="0 0 0.09" childclass="diffbot">
+      <freejoint name="robot_root"/>
+      <geom name="robot_chassis" type="box" size="0.2 0.15 0.05" mass="4.0"
+            rgba="0.96 0.55 0.12 1"/>
+      <geom name="robot_mast" type="cylinder" size="0.07 0.03" pos="0 0 0.08" mass="0.2"
+            rgba="0.16 0.17 0.2 1"/>
+      <geom name="robot_nose" type="box" size="0.02 0.08 0.02" pos="0.2 0 0.03" mass="0.05"
+            rgba="0.15 0.75 0.95 1"/>
+      <site name="robot_imu" pos="0 0 0" size="0.01" group="4"/>
+      <site name="robot_range_00" class="rangefinder" pos="0 0 0.08" zaxis="1 0 0"/>
+      <site name="robot_range_01" class="rangefinder" pos="0 0 0.08" zaxis="0.939693 0.34202 0"/>
+      <site name="robot_range_02" class="rangefinder" pos="0 0 0.08" zaxis="0.939693 -0.34202 0"/>
+      <site name="robot_range_03" class="rangefinder" pos="0 0 0.08" zaxis="0.766044 0.642788 0"/>
+      <site name="robot_range_04" class="rangefinder" pos="0 0 0.08" zaxis="0.766044 -0.642788 0"/>
+      <site name="robot_range_05" class="rangefinder" pos="0 0 0.08" zaxis="0.5 0.866025 0"/>
+      <site name="robot_range_06" class="rangefinder" pos="0 0 0.08" zaxis="0.5 -0.866025 0"/>
+      <site name="robot_range_07" class="rangefinder" pos="0 0 0.08" zaxis="0 1 0"/>
+      <site name="robot_range_08" class="rangefinder" pos="0 0 0.08" zaxis="0 -1 0"/>
+      <site name="robot_range_09" class="rangefinder" pos="0 0 0.08" zaxis="-0.707107 0.707107 0"/>
+      <site name="robot_range_10" class="rangefinder" pos="0 0 0.08" zaxis="-0.707107 -0.707107 0"/>
+      <site name="robot_range_11" class="rangefinder" pos="0 0 0.08" zaxis="-1 0 0"/>
+      <body name="robot_wheel_left" pos="0 0.18 -0.03">
+        <joint name="robot_wheel_left_joint" class="wheel"/>
+        <geom name="robot_wheel_left_geom" class="wheel"/>
+      </body>
+      <body name="robot_wheel_right" pos="0 -0.18 -0.03">
+        <joint name="robot_wheel_right_joint" class="wheel"/>
+        <geom name="robot_wheel_right_geom" class="wheel"/>
+      </body>
+      <body name="robot_caster_front" pos="0.15 0 -0.06">
+        <joint name="robot_caster_front_joint" class="caster"/>
+        <geom name="robot_caster_front_geom" class="caster"/>
+      </body>
+      <body name="robot_caster_rear" pos="-0.15 0 -0.06">
+        <joint name="robot_caster_rear_joint" class="caster"/>
+        <geom name="robot_caster_rear_geom" class="caster"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="robot" body2="robot_wheel_left"/>
+    <exclude body1="robot" body2="robot_wheel_right"/>
+    <exclude body1="robot" body2="robot_caster_front"/>
+    <exclude body1="robot" body2="robot_caster_rear"/>
+  </contact>
+
+  <actuator>
+    <!-- ctrl = target wheel angular velocity [rad/s]; torque saturates at forcerange [N m]. -->
+    <velocity name="motor_left" joint="robot_wheel_left_joint" kv="0.6" ctrlrange="-12 12"
+              forcerange="-1.5 1.5"/>
+    <velocity name="motor_right" joint="robot_wheel_right_joint" kv="0.6" ctrlrange="-12 12"
+              forcerange="-1.5 1.5"/>
+  </actuator>
+
+  <sensor>
+    <rangefinder name="range_00" site="robot_range_00"/>
+    <rangefinder name="range_01" site="robot_range_01"/>
+    <rangefinder name="range_02" site="robot_range_02"/>
+    <rangefinder name="range_03" site="robot_range_03"/>
+    <rangefinder name="range_04" site="robot_range_04"/>
+    <rangefinder name="range_05" site="robot_range_05"/>
+    <rangefinder name="range_06" site="robot_range_06"/>
+    <rangefinder name="range_07" site="robot_range_07"/>
+    <rangefinder name="range_08" site="robot_range_08"/>
+    <rangefinder name="range_09" site="robot_range_09"/>
+    <rangefinder name="range_10" site="robot_range_10"/>
+    <rangefinder name="range_11" site="robot_range_11"/>
+    <gyro name="imu_gyro" site="robot_imu"/>
+    <accelerometer name="imu_accel" site="robot_imu"/>
+    <jointpos name="encoder_left" joint="robot_wheel_left_joint"/>
+    <jointpos name="encoder_right" joint="robot_wheel_right_joint"/>
+    <jointvel name="wheel_left_vel" joint="robot_wheel_left_joint"/>
+    <jointvel name="wheel_right_vel" joint="robot_wheel_right_joint"/>
+    <actuatorfrc name="motor_left_torque" actuator="motor_left"/>
+    <actuatorfrc name="motor_right_torque" actuator="motor_right"/>
+  </sensor>
+</mujoco>
