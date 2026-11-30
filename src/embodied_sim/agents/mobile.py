@@ -107,7 +107,8 @@ class ModularAgent(ABC):
         )
 
     @abstractmethod
-    def decide(self, percept: Percept) -> VelocityCommand: ...
+    def decide(self, percept: Percept) -> VelocityCommand:
+        """Choose a body velocity from the percept (the decision stage)."""
 
     def act(self, observation: LabObservation) -> WheelCommand:
         percept = self.perceive(observation)

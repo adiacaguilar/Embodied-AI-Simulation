@@ -89,7 +89,8 @@ def create_app(  # noqa: PLR0915 - route definitions are flat and local by desig
                 except (ValidationError, SessionError) as exc:
                     sub.offer_event(ErrorMessage(message=_describe(exc)).model_dump_json())
         except WebSocketDisconnect:
-            pass
+            # Normal end of a session: the browser closed the socket. Cleanup is in `finally`.
+            logger.debug("client closed the connection", extra={"client": client})
         finally:
             session.subscribers.discard(sub)
             send_task.cancel()
