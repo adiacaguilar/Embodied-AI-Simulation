@@ -2,6 +2,20 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). SemVer; pre-1.0 minor versions may break APIs.
 
+## [0.4.1] - 2026-12-17
+### Added
+- `benchmarks/`: B1 GridWorld baselines (200 seeds, Wilson intervals, paired McNemar test), B2
+  navigation in the MuJoCo lab (30 seeds per cell, trajectory fingerprints, parallel == serial
+  check) and B3 robustness to localisation error. Committed results in `benchmarks/results/`.
+- CI job `benchmarks-reproduce`: re-runs B1–B3 and fails on drift (`benchmarks/check_drift.py`).
+- `release.yml`: on a `v*` tag, checks the tag against every pinned version, tests, builds,
+  smoke-tests the wheel and publishes a GitHub release with the wheel and sdist.
+- `demo/`: scripted terminal demo (`demo.sh`), asciinema cast and animated SVG for the README.
+### Changed
+- README: "Measured results" section; the 3-D results table now quotes the CI-reproduced Linux
+  x86_64 run (random-agent collisions 7.7 and 5.7 per episode, previously 7.8 and 5.8 on macOS
+  arm64); new limitations on localisation sensitivity and sample size.
+
 ## [0.4.0] - 2026-11-30
 ### Added
 - MuJoCo 3-D robotics lab: MJCF differential-drive robot (`diffbot`) and environments `facility`

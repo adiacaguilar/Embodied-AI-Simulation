@@ -89,6 +89,27 @@ jobs:
       - name: Typecheck and build
         run: npm run build
 
+  benchmarks-reproduce:
+    name: Reproduce published benchmark results
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Keep the committed results
+        run: mkdir -p /tmp/expected && cp benchmarks/results/*.json /tmp/expected/
+      - name: Re-run B1 (GridWorld) and B2/B3 (MuJoCo lab)
+        run: |
+          uv sync --locked
+          uv run python benchmarks/b1_gridworld_baselines.py
+          uv run python benchmarks/b2_lab_navigation.py
+      - name: Results must match the committed ones
+        run: uv run python benchmarks/check_drift.py /tmp/expected benchmarks/results
+
   dependency-audit:
     name: Dependency vulnerability audit
     runs-on: ubuntu-latest

@@ -8,12 +8,36 @@ GridWorld with a Gymnasium-style contract, and a **MuJoCo 3-D robotics lab** in 
 autonomous differential-drive robot navigates an indoor facility under real rigid-body dynamics,
 visualised live in the browser.
 
-> **Status: pre-alpha (v0.4.0).** GridWorld (key/door tasks, partial observability, four baseline
+> **Status: pre-alpha (v0.4.1).** GridWorld (key/door tasks, partial observability, four baseline
 > agents, Gymnasium adapter, parallel evaluation) and the 3-D lab (MuJoCo physics, three agents,
 > FastAPI/WebSocket backend, React + Three.js dashboard) are implemented and tested. Learning
 > agents are not. See [Implementation status](#implementation-status).
 
 ![Embodied AI Lab dashboard: MuJoCo facility with the robot, sensor rays and planned path](docs/images/lab-dashboard.png)
+
+## Measured results
+
+Full methodology, tables and limitations: **[benchmarks/README.md](benchmarks/README.md)**. Every
+number below comes from a seeded script in [`benchmarks/`](benchmarks/); CI re-runs all of them on
+every push and fails if they drift from the committed results.
+
+- **Memory and planning are what solve the indoor facility.** Over 30 seeded episodes under MuJoCo
+  physics, the map-building explorer reaches the goal 30/30 times (95% CI 89–100%) with zero
+  collisions; the memoryless reactive controller 17/30 (39–73%) with 1.3 collisions per episode;
+  random 0/30. In the open arena both non-random agents reach 30/30.
+- **The best agent is also the most fragile one.** Add Gaussian error to the position estimate and
+  the explorer holds 30/30 up to σ = 0.25 m, then drops to 21/30 at σ = 0.5 m while collisions go
+  from 0 to 13.4 per episode. The reactive agent does not move (16–17/30 at every level).
+- **Reproducible to the bit.** Same seed, same trajectory: a 4-worker parallel evaluation equals
+  the serial one field for field, including a SHA-256 fingerprint of all 30 trajectories.
+- **Noise can help a bad policy.** In GridWorld (200 paired maps), a greedy agent is worse than
+  random without noise (exact McNemar p = 0.006) and better with it (69% vs 47% at 30% slip),
+  because noise knocks it off the walls it pins itself against.
+
+![Terminal demo: one episode, a determinism check, a parallel evaluation and the localisation-noise result](demo/demo.svg)
+
+The demo is real output, recorded with [`demo/demo.sh`](demo/demo.sh)
+([asciinema cast](demo/demo.cast)).
 
 ## Quick start: the 3-D lab
 
@@ -80,15 +104,15 @@ each is a perceive → decide → actuate pipeline with no access to the simulat
 | `reactive` | current scan only | goal-aligned heading with enough clearance, speed scaled by free space, stuck escape |
 | `explorer` | occupancy grid built from its own scans | A* on the inflated map (unknown = free), pure pursuit, reactive safety layer |
 
-Measured with `embodied-lab evaluate` (30 seeds, 120 s limit, default config; macOS arm64,
-Python 3.12, MuJoCo 3.17):
+Measured by [`benchmarks/b2_lab_navigation.py`](benchmarks/b2_lab_navigation.py) (30 seeds,
+120 s limit, default config; Linux x86_64, Python 3.12, MuJoCo 3.17; re-run by CI):
 
 | Environment | Agent | Success | Mean time (successes) | Collisions / episode | Path efficiency |
 |---|---|---|---|---|---|
-| facility | random | 0% | — | 7.8 | — |
+| facility | random | 0% | — | 7.7 | — |
 | facility | reactive | 57% | 43.9 s | 1.33 | 0.93 |
 | facility | explorer | 100% | 35.0 s | 0.00 | 0.87 |
-| open_arena | random | 0% | — | 5.8 | — |
+| open_arena | random | 0% | — | 5.7 | — |
 | open_arena | reactive | 100% | 27.3 s | 0.40 | 0.98 |
 | open_arena | explorer | 100% | 24.5 s | 0.00 | 0.99 |
 
@@ -155,8 +179,11 @@ Logs are JSON lines.
 | 3-D deterministic evaluation (parallel == serial) | ✅ Implemented, tested |
 | FastAPI + WebSocket backend | ✅ Implemented, integration-tested |
 | React + Three.js dashboard | ✅ Implemented, unit-tested, verified in headless Chrome |
-| Learning agents / 3-D Gymnasium adapter | ⏳ Planned |
 | Parallel multi-seed evaluation (deterministic) | ✅ Implemented, tested (parallel == serial), measured |
+| Published benchmarks (B1 GridWorld, B2 3-D navigation, B3 localisation robustness) | ✅ Committed results, re-run in CI with a drift check |
+| Release workflow (tag must match pinned versions, wheel attached) | ✅ Implemented (first used for v0.4.1) |
+| Learning agents / 3-D Gymnasium adapter | ⏳ Planned |
+| SLAM / estimated localisation (pose is ground truth + optional noise) | ⏳ Planned |
 | LLM-driven agents via Autonomous-Agent-Runtime | ⏳ Planned |
 
 ## Architecture
@@ -235,7 +262,8 @@ uv run python examples/parallel_speedup.py
 
 Because every episode reseeds its own environment and agent (ADR 0001), splitting seeds across
 processes cannot change the results. A test compares the parallel and serial outputs object by object.
-Measured on an 18-core machine (200 episodes, 24×24 maps, explorer at radius 2): 1 worker 7.7s,
+Measured once on an 18-core machine (wall-clock timing, so not re-run in CI; 200 episodes, 24×24
+maps, explorer at radius 2): 1 worker 7.7s,
 4 workers 2.2s (3.5×), 8 workers 1.5s (5.2×). Cutting seeds into small chunks matters, because
 episode lengths vary widely: one contiguous chunk per worker reached only 2.2×. Scripts that use
 `workers > 1` need an `if __name__ == "__main__":` guard, because on macOS and Windows worker
@@ -270,6 +298,8 @@ assert run_episode(env, PlannerAgent(), seed=0) == result  # reproducible
 uv run pytest --cov            # Python: unit, simulation (MuJoCo), integration, e2e
 npm --prefix web test          # web UI unit tests (Vitest)
 npm --prefix web run build     # typecheck + production build
+uv run python benchmarks/b1_gridworld_baselines.py   # regenerate published results
+uv run python benchmarks/b2_lab_navigation.py        # (~7.5 min on 4 cores)
 ```
 
 3-D lab tests check physical behaviour rather than coordinates: a dropped robot settles on the
@@ -283,7 +313,8 @@ optimality against the planner over 30 maps, reproducibility under noise, and th
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). CI: format, lint, strict typing, tests (3.12/3.13), wheel
-smoke test, pip-audit, dependency review, CodeQL.
+smoke test, benchmark reproduction with drift check, pip-audit, dependency review, CodeQL. Pushing a
+`v*` tag runs the release workflow.
 
 ## Roadmap
 
@@ -296,6 +327,12 @@ See [ROADMAP.md](ROADMAP.md).
   authentication, so the server binds to `127.0.0.1` by default.
 - 3-D lab: MuJoCo is deterministic on a given platform and build; trajectories can differ across
   CPU architectures or MuJoCo versions, so tests assert behaviour, not exact poses.
+- 3-D lab: the explorer depends on accurate localisation. It degrades from σ = 0.25 m of position
+  error and fails 30% of episodes at σ = 0.5 m (B3). The noise model is white and position-only;
+  real, drifting localisation error is likely worse.
+- 3-D lab: published results cover 30 seeds per cell (intervals roughly ±15–20 points at
+  mid-range success rates) and hand-written baselines only; they describe this simulator, not
+  real robots.
 - 3-D lab: the reactive agent can be trapped in concave layouts (by design: it is the memoryless
   baseline). The explorer assumes a 24 x 24 m map centred on the origin.
 - GridWorld: discrete 4-connected grid.

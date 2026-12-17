@@ -1,0 +1,269 @@
+{
+  "actuation_noise": [
+    {
+      "agent": "random",
+      "episodes": 200,
+      "mean_steps": 144.19,
+      "mean_steps_on_success": 70.22,
+      "slip": 0.0,
+      "success_ci95": [
+        0.3633,
+        0.4993
+      ],
+      "success_rate": 0.43,
+      "successes": 86
+    },
+    {
+      "agent": "greedy",
+      "episodes": 200,
+      "mean_steps": 140.38,
+      "mean_steps_on_success": 4.52,
+      "slip": 0.0,
+      "success_ci95": [
+        0.2454,
+        0.372
+      ],
+      "success_rate": 0.305,
+      "successes": 61
+    },
+    {
+      "agent": "planner",
+      "episodes": 200,
+      "mean_steps": 7.49,
+      "mean_steps_on_success": 7.49,
+      "slip": 0.0,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200
+    },
+    {
+      "agent": "random",
+      "episodes": 200,
+      "mean_steps": 148.34,
+      "mean_steps_on_success": 78.44,
+      "slip": 0.1,
+      "success_ci95": [
+        0.3585,
+        0.4943
+      ],
+      "success_rate": 0.425,
+      "successes": 85
+    },
+    {
+      "agent": "greedy",
+      "episodes": 200,
+      "mean_steps": 106.8,
+      "mean_steps_on_success": 24.14,
+      "slip": 0.1,
+      "success_ci95": [
+        0.4609,
+        0.598
+      ],
+      "success_rate": 0.53,
+      "successes": 106
+    },
+    {
+      "agent": "planner",
+      "episodes": 200,
+      "mean_steps": 8.78,
+      "mean_steps_on_success": 8.78,
+      "slip": 0.1,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200
+    },
+    {
+      "agent": "random",
+      "episodes": 200,
+      "mean_steps": 141.65,
+      "mean_steps_on_success": 79.69,
+      "slip": 0.2,
+      "success_ci95": [
+        0.4167,
+        0.5539
+      ],
+      "success_rate": 0.485,
+      "successes": 97
+    },
+    {
+      "agent": "greedy",
+      "episodes": 200,
+      "mean_steps": 98.16,
+      "mean_steps_on_success": 30.26,
+      "slip": 0.2,
+      "success_ci95": [
+        0.5308,
+        0.6654
+      ],
+      "success_rate": 0.6,
+      "successes": 120
+    },
+    {
+      "agent": "planner",
+      "episodes": 200,
+      "mean_steps": 10.37,
+      "mean_steps_on_success": 10.37,
+      "slip": 0.2,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200
+    },
+    {
+      "agent": "random",
+      "episodes": 200,
+      "mean_steps": 141.05,
+      "mean_steps_on_success": 74.57,
+      "slip": 0.3,
+      "success_ci95": [
+        0.402,
+        0.5391
+      ],
+      "success_rate": 0.47,
+      "successes": 94
+    },
+    {
+      "agent": "greedy",
+      "episodes": 200,
+      "mean_steps": 86.46,
+      "mean_steps_on_success": 35.45,
+      "slip": 0.3,
+      "success_ci95": [
+        0.6228,
+        0.75
+      ],
+      "success_rate": 0.69,
+      "successes": 138
+    },
+    {
+      "agent": "planner",
+      "episodes": 200,
+      "mean_steps": 12.74,
+      "mean_steps_on_success": 12.74,
+      "slip": 0.3,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200
+    }
+  ],
+  "benchmark": "B1 GridWorld baselines",
+  "environment": {
+    "python": "3.12.3"
+  },
+  "greedy_vs_random_paired": [
+    {
+      "comparison": "greedy vs random",
+      "mcnemar_p": 0.00587,
+      "only_greedy_succeeds": 26,
+      "only_random_succeeds": 51,
+      "slip": 0.0
+    },
+    {
+      "comparison": "greedy vs random",
+      "mcnemar_p": 0.0257,
+      "only_greedy_succeeds": 51,
+      "only_random_succeeds": 30,
+      "slip": 0.1
+    },
+    {
+      "comparison": "greedy vs random",
+      "mcnemar_p": 0.00954,
+      "only_greedy_succeeds": 48,
+      "only_random_succeeds": 25,
+      "slip": 0.2
+    },
+    {
+      "comparison": "greedy vs random",
+      "mcnemar_p": 2.55e-07,
+      "only_greedy_succeeds": 59,
+      "only_random_succeeds": 15,
+      "slip": 0.3
+    }
+  ],
+  "key_door": [
+    {
+      "explorer_steps_r1": 3.0,
+      "explorer_steps_r2": 3.0,
+      "layout": "corridor",
+      "optimal_steps": 3.0
+    },
+    {
+      "explorer_steps_r1": 26.0,
+      "explorer_steps_r2": 20.0,
+      "layout": "maze",
+      "optimal_steps": 16.0
+    },
+    {
+      "explorer_steps_r1": 18.0,
+      "explorer_steps_r2": 8.0,
+      "layout": "two_rooms",
+      "optimal_steps": 8.0
+    }
+  ],
+  "perception": [
+    {
+      "agent": "explorer",
+      "episodes": 200,
+      "mean_steps": 8.89,
+      "mean_steps_on_success": 8.89,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200,
+      "view_radius": null
+    },
+    {
+      "agent": "explorer",
+      "episodes": 200,
+      "mean_steps": 10.65,
+      "mean_steps_on_success": 10.65,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200,
+      "view_radius": 4
+    },
+    {
+      "agent": "explorer",
+      "episodes": 200,
+      "mean_steps": 18.08,
+      "mean_steps_on_success": 18.08,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200,
+      "view_radius": 2
+    },
+    {
+      "agent": "explorer",
+      "episodes": 200,
+      "mean_steps": 31.64,
+      "mean_steps_on_success": 31.64,
+      "success_ci95": [
+        0.9812,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 200,
+      "view_radius": 1
+    }
+  ],
+  "seeds": "0..199"
+}

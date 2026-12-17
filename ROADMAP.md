@@ -23,6 +23,10 @@ Items move to ✅ only when implemented and tested.
 - ✅ FastAPI + WebSocket backend with an independent simulation lifecycle
 - ✅ React + Three.js dashboard: 3-D viewport, controls, tele-operation, telemetry, sensors, statistics
 
+## Phase 4.1 — Measured results ✅ (v0.4.1)
+- ✅ Published, seeded benchmarks (GridWorld baselines, 3-D navigation, localisation robustness)
+- ✅ CI re-runs them and fails on drift; release workflow tied to pinned versions
+
 ## Phase 5 — Next milestone (proposed)
 - Gymnasium adapter for the 3-D lab (continuous action space) and a learned-policy baseline (PPO)
 - Simulated SLAM: localisation from odometry + scans instead of the ground-truth pose
