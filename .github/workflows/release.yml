@@ -1,0 +1,58 @@
+name: Release
+
+# Creates the GitHub release for a pushed version tag: verifies that the tag matches every place
+# the version is pinned, runs the tests, builds the wheel and sdist, smoke-tests the wheel and
+# attaches both to the release with the matching CHANGELOG section as notes.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, verify and publish GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Tag must match every pinned version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          v="${TAG#v}"
+          grep -q "^version = \"${v}\"$" pyproject.toml
+          grep -q "^__version__ = \"${v}\"$" src/embodied_sim/__init__.py
+          grep -q "\"version\": \"${v}\"" web/package.json
+          grep -q "^## \[${v}\]" CHANGELOG.md
+          grep -q "(v${v})" README.md
+      - name: Test
+        run: uv sync --locked --all-extras && uv run pytest -q
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Smoke-test the wheel in isolation
+        run: |
+          uv venv /tmp/smoke
+          uv pip install --python /tmp/smoke/bin/python dist/*.whl
+          /tmp/smoke/bin/embodied-lab --version
+          /tmp/smoke/bin/embodied-lab run --environment open_arena --agent reactive --max-time 2
+      - name: Release notes from CHANGELOG
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v v="${TAG#v}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md --verify-tag

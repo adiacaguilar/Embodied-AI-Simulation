@@ -1,0 +1,135 @@
+{
+  "benchmark": "B2 MuJoCo lab navigation",
+  "config": {
+    "collision_penalty": 0.5,
+    "control_hz": 20.0,
+    "door_trigger_radius": 4.0,
+    "goal_reward": 10.0,
+    "max_episode_time": 120.0,
+    "min_goal_distance": 8.0,
+    "pose_noise_std": 0.0,
+    "range_noise_std": 0.01,
+    "robot": "diffbot",
+    "robot_mass": 4.0,
+    "sensor_range": 5.0,
+    "time_penalty": 0.01,
+    "timestep": 0.002
+  },
+  "environment": {
+    "machine": "x86_64",
+    "mujoco": "3.17.0",
+    "python": "3.12.3"
+  },
+  "parallel_equals_serial": true,
+  "results": [
+    {
+      "agent": "random",
+      "collisions_per_episode": 7.7,
+      "collisions_total": 231,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 25,
+      "fingerprint": "c45d7b05cf26a88b",
+      "mean_path_efficiency": null,
+      "mean_time_on_success_s": null,
+      "median_final_goal_distance_m": 16.13,
+      "success_ci95": [
+        0.0,
+        0.1135
+      ],
+      "success_rate": 0.0,
+      "successes": 0
+    },
+    {
+      "agent": "reactive",
+      "collisions_per_episode": 1.333,
+      "collisions_total": 40,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 22,
+      "fingerprint": "5e7cb6c753cb0bac",
+      "mean_path_efficiency": 0.93,
+      "mean_time_on_success_s": 43.86,
+      "median_final_goal_distance_m": 0.6,
+      "success_ci95": [
+        0.392,
+        0.7262
+      ],
+      "success_rate": 0.5667,
+      "successes": 17
+    },
+    {
+      "agent": "explorer",
+      "collisions_per_episode": 0.0,
+      "collisions_total": 0,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 0,
+      "fingerprint": "d9f4bc783a9f90a2",
+      "mean_path_efficiency": 0.866,
+      "mean_time_on_success_s": 35.0,
+      "median_final_goal_distance_m": 0.59,
+      "success_ci95": [
+        0.8865,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 30
+    },
+    {
+      "agent": "random",
+      "collisions_per_episode": 5.7,
+      "collisions_total": 171,
+      "environment": "open_arena",
+      "episodes": 30,
+      "episodes_with_collision": 27,
+      "fingerprint": "77687f63f1590027",
+      "mean_path_efficiency": null,
+      "mean_time_on_success_s": null,
+      "median_final_goal_distance_m": 13.24,
+      "success_ci95": [
+        0.0,
+        0.1135
+      ],
+      "success_rate": 0.0,
+      "successes": 0
+    },
+    {
+      "agent": "reactive",
+      "collisions_per_episode": 0.4,
+      "collisions_total": 12,
+      "environment": "open_arena",
+      "episodes": 30,
+      "episodes_with_collision": 6,
+      "fingerprint": "c7c6d0ac5bf18c0c",
+      "mean_path_efficiency": 0.984,
+      "mean_time_on_success_s": 27.29,
+      "median_final_goal_distance_m": 0.58,
+      "success_ci95": [
+        0.8865,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 30
+    },
+    {
+      "agent": "explorer",
+      "collisions_per_episode": 0.0,
+      "collisions_total": 0,
+      "environment": "open_arena",
+      "episodes": 30,
+      "episodes_with_collision": 0,
+      "fingerprint": "1c843923848ee843",
+      "mean_path_efficiency": 0.991,
+      "mean_time_on_success_s": 24.52,
+      "median_final_goal_distance_m": 0.58,
+      "success_ci95": [
+        0.8865,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 30
+    }
+  ],
+  "seeds": "0..29"
+}

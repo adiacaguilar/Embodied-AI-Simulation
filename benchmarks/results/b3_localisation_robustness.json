@@ -1,0 +1,163 @@
+{
+  "benchmark": "B3 facility navigation vs localisation error",
+  "environment": {
+    "machine": "x86_64",
+    "mujoco": "3.17.0",
+    "python": "3.12.3"
+  },
+  "results": [
+    {
+      "agent": "reactive",
+      "collisions_per_episode": 1.333,
+      "collisions_total": 40,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 22,
+      "fingerprint": "5e7cb6c753cb0bac",
+      "mean_path_efficiency": 0.93,
+      "mean_time_on_success_s": 43.86,
+      "median_final_goal_distance_m": 0.6,
+      "pose_noise_std_m": 0.0,
+      "success_ci95": [
+        0.392,
+        0.7262
+      ],
+      "success_rate": 0.5667,
+      "successes": 17
+    },
+    {
+      "agent": "explorer",
+      "collisions_per_episode": 0.0,
+      "collisions_total": 0,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 0,
+      "fingerprint": "d9f4bc783a9f90a2",
+      "mean_path_efficiency": 0.866,
+      "mean_time_on_success_s": 35.0,
+      "median_final_goal_distance_m": 0.59,
+      "pose_noise_std_m": 0.0,
+      "success_ci95": [
+        0.8865,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 30
+    },
+    {
+      "agent": "reactive",
+      "collisions_per_episode": 1.567,
+      "collisions_total": 47,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 23,
+      "fingerprint": "89ee8cc9ec887a22",
+      "mean_path_efficiency": 0.929,
+      "mean_time_on_success_s": 44.13,
+      "median_final_goal_distance_m": 0.6,
+      "pose_noise_std_m": 0.1,
+      "success_ci95": [
+        0.392,
+        0.7262
+      ],
+      "success_rate": 0.5667,
+      "successes": 17
+    },
+    {
+      "agent": "explorer",
+      "collisions_per_episode": 0.0,
+      "collisions_total": 0,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 0,
+      "fingerprint": "2a070977b16090a3",
+      "mean_path_efficiency": 0.892,
+      "mean_time_on_success_s": 34.12,
+      "median_final_goal_distance_m": 0.59,
+      "pose_noise_std_m": 0.1,
+      "success_ci95": [
+        0.8865,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 30
+    },
+    {
+      "agent": "reactive",
+      "collisions_per_episode": 1.3,
+      "collisions_total": 39,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 25,
+      "fingerprint": "94f0e7153fff3817",
+      "mean_path_efficiency": 0.936,
+      "mean_time_on_success_s": 44.03,
+      "median_final_goal_distance_m": 0.6,
+      "pose_noise_std_m": 0.25,
+      "success_ci95": [
+        0.3614,
+        0.6977
+      ],
+      "success_rate": 0.5333,
+      "successes": 16
+    },
+    {
+      "agent": "explorer",
+      "collisions_per_episode": 0.533,
+      "collisions_total": 16,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 8,
+      "fingerprint": "de8427c71204f89c",
+      "mean_path_efficiency": 0.917,
+      "mean_time_on_success_s": 36.26,
+      "median_final_goal_distance_m": 0.59,
+      "pose_noise_std_m": 0.25,
+      "success_ci95": [
+        0.8865,
+        1.0
+      ],
+      "success_rate": 1.0,
+      "successes": 30
+    },
+    {
+      "agent": "reactive",
+      "collisions_per_episode": 1.267,
+      "collisions_total": 38,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 26,
+      "fingerprint": "12177ded26f15cc3",
+      "mean_path_efficiency": 0.942,
+      "mean_time_on_success_s": 43.02,
+      "median_final_goal_distance_m": 0.6,
+      "pose_noise_std_m": 0.5,
+      "success_ci95": [
+        0.392,
+        0.7262
+      ],
+      "success_rate": 0.5667,
+      "successes": 17
+    },
+    {
+      "agent": "explorer",
+      "collisions_per_episode": 13.433,
+      "collisions_total": 403,
+      "environment": "facility",
+      "episodes": 30,
+      "episodes_with_collision": 22,
+      "fingerprint": "eb7db65528cabd33",
+      "mean_path_efficiency": 0.858,
+      "mean_time_on_success_s": 53.05,
+      "median_final_goal_distance_m": 0.6,
+      "pose_noise_std_m": 0.5,
+      "success_ci95": [
+        0.5212,
+        0.8334
+      ],
+      "success_rate": 0.7,
+      "successes": 21
+    }
+  ],
+  "seeds": "0..29"
+}

@@ -1,6 +1,6 @@
 [project]
 name = "embodied-ai-simulation"
-version = "0.4.0"
+version = "0.4.1"
 description = "Deterministic, seedable simulation environments for embodied-agent experiments."
 readme = "README.md"
 license = "Apache-2.0"
@@ -74,7 +74,7 @@ ignore = [
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-files = ["src", "tests", "examples"]
+files = ["src", "tests", "examples", "benchmarks"]
 
 [[tool.mypy.overrides]]
 # MuJoCo ships no type information; its use is confined to physics/, sensors/ and visualization/.
